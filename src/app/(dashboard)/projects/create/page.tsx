@@ -9,32 +9,48 @@ import {
   AlignLeft, 
   Flag,
   ArrowRight,
-  CheckCircle2
+  CheckCircle2,
+  Bot,
+  Sparkles
 } from "lucide-react";
 import { GradientCard } from "@/components/shared/GradientCard";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useRouter } from "next/navigation";
+import { useAppStore } from "@/lib/mock-data";
 
 export default function CreateProjectPage() {
   const router = useRouter();
+  const addProject = useAppStore((s) => s.addProject);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
+
+  const [name, setName] = useState("");
+  const [description, setDescription] = useState("");
+  const [deadline, setDeadline] = useState("");
+  const [budget, setBudget] = useState("");
+  const [priority, setPriority] = useState<"High" | "Medium" | "Low">("High");
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     setIsSubmitting(true);
     
-    // Simulate API call and workflow start
     setTimeout(() => {
+      addProject({
+        name,
+        description,
+        deadline,
+        budget: Number(budget),
+        priority,
+      });
+      
       setIsSubmitting(false);
       setIsSuccess(true);
       
-      // Redirect after success animation
       setTimeout(() => {
-        router.push("/dashboard");
-      }, 3000);
-    }, 2000);
+        router.push("/projects");
+      }, 2500);
+    }, 1500);
   };
 
   return (
@@ -61,6 +77,8 @@ export default function CreateProjectPage() {
                     <FolderPlus className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500" />
                     <Input 
                       required
+                      value={name}
+                      onChange={(e) => setName(e.target.value)}
                       placeholder="e.g. Authentication Module"
                       className="pl-10 bg-slate-900/50 border-white/10 text-white focus-visible:ring-indigo-500"
                     />
@@ -73,6 +91,8 @@ export default function CreateProjectPage() {
                     <AlignLeft className="absolute left-3 top-3 w-4 h-4 text-slate-500" />
                     <textarea 
                       required
+                      value={description}
+                      onChange={(e) => setDescription(e.target.value)}
                       placeholder="Briefly describe the project goals..."
                       className="w-full min-h-[100px] pl-10 pr-4 py-2 bg-slate-900/50 border border-white/10 text-white rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500 text-sm resize-none"
                     />
@@ -87,6 +107,8 @@ export default function CreateProjectPage() {
                       <Input 
                         type="date"
                         required
+                        value={deadline}
+                        onChange={(e) => setDeadline(e.target.value)}
                         className="pl-10 bg-slate-900/50 border-white/10 text-white focus-visible:ring-indigo-500 [color-scheme:dark]"
                       />
                     </div>
@@ -99,6 +121,8 @@ export default function CreateProjectPage() {
                       <Input 
                         type="number"
                         required
+                        value={budget}
+                        onChange={(e) => setBudget(e.target.value)}
                         placeholder="50000"
                         className="pl-10 bg-slate-900/50 border-white/10 text-white focus-visible:ring-indigo-500"
                       />
@@ -110,10 +134,14 @@ export default function CreateProjectPage() {
                   <label className="text-sm font-medium text-slate-300">Priority</label>
                   <div className="relative">
                     <Flag className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500" />
-                    <select className="w-full h-10 pl-10 pr-4 bg-slate-900/50 border border-white/10 text-white rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500 text-sm appearance-none">
-                      <option value="high">High Priority</option>
-                      <option value="medium">Medium Priority</option>
-                      <option value="low">Low Priority</option>
+                    <select 
+                      value={priority}
+                      onChange={(e) => setPriority(e.target.value as "High" | "Medium" | "Low")}
+                      className="w-full h-10 pl-10 pr-4 bg-slate-900/50 border border-white/10 text-white rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500 text-sm appearance-none"
+                    >
+                      <option value="High">High Priority</option>
+                      <option value="Medium">Medium Priority</option>
+                      <option value="Low">Low Priority</option>
                     </select>
                   </div>
                 </div>
@@ -122,7 +150,7 @@ export default function CreateProjectPage() {
                   <Button 
                     type="submit" 
                     disabled={isSubmitting}
-                    className="bg-indigo-500 hover:bg-indigo-600 text-white px-8 group relative overflow-hidden"
+                    className="bg-indigo-500 hover:bg-indigo-600 text-white px-8 group relative overflow-hidden cursor-pointer"
                   >
                     <span className={isSubmitting ? "opacity-0" : "opacity-100 flex items-center"}>
                       Initialize Workflow
@@ -151,14 +179,33 @@ export default function CreateProjectPage() {
               transition={{ type: "spring", damping: 15 }}
               className="w-24 h-24 rounded-full bg-green-500/20 flex items-center justify-center mb-6 relative"
             >
-              <div className="absolute inset-0 rounded-full border-4 border-green-500/30 border-t-green-500 animate-spin" style={{ animationDuration: '3s' }} />
+              <motion.div 
+                initial={{ rotate: 0 }}
+                animate={{ rotate: 360 }}
+                transition={{ duration: 3, repeat: Infinity, ease: "linear" }}
+                className="absolute inset-0 rounded-full border-4 border-green-500/30 border-t-green-500"
+              />
               <CheckCircle2 className="w-12 h-12 text-green-400 relative z-10" />
             </motion.div>
             <h2 className="text-2xl font-bold text-white mb-2">Workflow Started</h2>
-            <p className="text-slate-400 text-center max-w-md">
-              The Project Manager Agent has been assigned and is currently analyzing the requirements. 
-              Redirecting to dashboard...
+            <p className="text-slate-400 text-center max-w-md mb-6">
+              <span className="text-white font-medium">{name}</span> has been created. 
+              The PM Agent has been assigned and is analyzing requirements.
             </p>
+            <div className="flex gap-3">
+              {["PM Agent assigned", "Analyzing scope", "Estimating timeline"].map((step, i) => (
+                <motion.div
+                  key={step}
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: 0.5 + i * 0.3 }}
+                  className="flex items-center gap-2 px-3 py-1.5 bg-indigo-500/10 text-indigo-400 rounded-full text-xs font-medium border border-indigo-500/20"
+                >
+                  <Bot className="w-3.5 h-3.5" />
+                  {step}
+                </motion.div>
+              ))}
+            </div>
           </motion.div>
         )}
       </AnimatePresence>
